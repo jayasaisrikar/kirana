@@ -245,7 +245,12 @@ declare
   lid uuid;
   who uuid;
 begin
-  lid := coalesce(new.list_id, old.list_id);
+  lid := coalesce(
+    (to_jsonb(new) ->> 'list_id')::uuid,
+    (to_jsonb(old) ->> 'list_id')::uuid,
+    (to_jsonb(new) ->> 'id')::uuid,
+    (to_jsonb(old) ->> 'id')::uuid
+  );
   begin who := app_user(); exception when others then who := null; end;
   perform pg_notify('list_events', json_build_object(
     'list_id', lid,
