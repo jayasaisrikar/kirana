@@ -1,0 +1,161 @@
+<!doctype html>
+<!-- Source for app/opengraph-image.jpg and app/twitter-image.jpg.
+     Render at 1200x630, then save as JPEG (quality 88) to keep the card ~40 KB. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500&family=IBM+Plex+Mono:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1200px; height: 630px; }
+      body {
+        background: #1f2c25;
+        color: #8aeda0;
+        font-family: "Inter", system-ui, sans-serif;
+        overflow: hidden;
+      }
+      .frame {
+        height: 100%;
+        padding: 76px 84px 68px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .top { display: flex; align-items: center; gap: 18px; }
+      .mark {
+        width: 66px;
+        height: 66px;
+        border-radius: 20px;
+        background: #26382e;
+        border: 1px solid rgba(138, 237, 160, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .kicker {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 19px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgba(138, 237, 160, 0.72);
+      }
+      h1 {
+        font-family: "Bricolage Grotesque", system-ui, sans-serif;
+        font-size: 149px;
+        line-height: 0.92;
+        letter-spacing: -0.035em;
+        color: #8aeda0;
+        font-weight: 700;
+      }
+      .tagline {
+        margin-top: 26px;
+        font-size: 35px;
+        line-height: 1.25;
+        color: rgba(246, 241, 228, 0.9);
+        max-width: 780px;
+        letter-spacing: -0.01em;
+      }
+      .bottom { display: flex; align-items: flex-end; justify-content: space-between; }
+      .chips { display: flex; gap: 12px; }
+      .chip {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 18px;
+        color: rgba(138, 237, 160, 0.85);
+        border: 1px solid rgba(138, 237, 160, 0.3);
+        border-radius: 999px;
+        padding: 11px 22px;
+      }
+      .rows { display: flex; flex-direction: column; gap: 14px; align-items: flex-end; }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        width: 372px;
+        padding: 19px 20px;
+        border-radius: 22px;
+        background: #fffdf7;
+        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
+      }
+      .box {
+        width: 32px;
+        height: 32px;
+        border-radius: 11px;
+        border: 2px solid #cabfa4;
+        flex: none;
+      }
+      .box.on { background: #2c3d32; border-color: #2c3d32; position: relative; }
+      .box.on::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 14px;
+        height: 8px;
+        margin: 8px 0 0 7px;
+        border-left: 2.5px solid #8aeda0;
+        border-bottom: 2.5px solid #8aeda0;
+        transform: rotate(-45deg);
+      }
+      .label {
+        font-size: 25px;
+        font-weight: 500;
+        color: #1b1a15;
+      }
+      .label.done { color: #6b6355; text-decoration: line-through; }
+      .qty {
+        margin-left: auto;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 19px;
+        color: #6b6355;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <div class="top">
+        <div class="mark">
+          <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+            <path
+              d="M14 24h36l-3.6 22.8A5 5 0 0 1 41.5 51h-19a5 5 0 0 1-4.9-4.2L14 24Z"
+              stroke="#8aeda0"
+              stroke-width="3.5"
+              stroke-linejoin="round"
+            />
+            <path d="M25 24v-4a7 7 0 0 1 14 0v4" stroke="#8aeda0" stroke-width="3.5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <span class="kicker">Shared shopping list</span>
+      </div>
+
+      <div>
+        <h1>Kirana</h1>
+        <p class="tagline">One list the whole house can add to.</p>
+      </div>
+
+      <div class="bottom">
+        <div class="chips">
+          <span class="chip">live sync</span>
+          <span class="chip">works offline</span>
+          <span class="chip">free</span>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <span class="box on"></span>
+            <span class="label done">Milk</span>
+            <span class="qty">1 L</span>
+          </div>
+          <div class="row">
+            <span class="box"></span>
+            <span class="label">Tomatoes</span>
+            <span class="qty">1 kg</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
