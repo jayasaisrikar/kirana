@@ -1,6 +1,17 @@
 import { withUser, service } from "./db";
 import type { Activity, Item, ListDetail, ListSummary, Role, Suggestion } from "./types";
 
+/** pg hands back Date objects for timestamps; the client expects ISO strings. */
+function isoRows<T>(rows: T[]): T[] {
+  return rows.map((row) => {
+    const out: Record<string, unknown> = { ...(row as Record<string, unknown>) };
+    for (const [key, value] of Object.entries(out)) {
+      if (value instanceof Date) out[key] = value.toISOString();
+    }
+    return out as T;
+  });
+}
+
 async function log(c: import("pg").PoolClient, listId: string, actorId: string, action: string, detail: object) {
   await c.query("insert into activity_log (list_id, actor_id, action, detail) values ($1, $2, $3, $4)", [
     listId,
@@ -36,7 +47,7 @@ export async function listMine(userId: string): Promise<ListSummary[]> {
           )
         ).rows
       : [];
-    return rows.map((r) => ({
+    return isoRows(rows).map((r) => ({
       ...r,
       open_count: Number(r.open_count),
       total_count: Number(r.total_count),
@@ -66,20 +77,22 @@ export async function getList(userId: string, listId: string): Promise<ListDetai
     );
     if (!rows[0]) return null;
 
-    const items = (
-      await c.query(
-        `select i.*, cat.name as category, st.name as store,
-                cu.name as created_by_name, ch.name as checked_by_name
-           from items i
-           left join categories cat on cat.id = i.category_id
-           left join stores st on st.id = i.store_id
-           left join users cu on cu.id = i.created_by
-           left join users ch on ch.id = i.checked_by
-          where i.list_id = $1
-          order by i.checked_at nulls first, i.position, i.created_at`,
-        [listId],
-      )
-    ).rows as Item[];
+    const items = isoRows(
+      (
+        await c.query(
+          `select i.*, cat.name as category, st.name as store,
+                  cu.name as created_by_name, ch.name as checked_by_name
+             from items i
+             left join categories cat on cat.id = i.category_id
+             left join stores st on st.id = i.store_id
+             left join users cu on cu.id = i.created_by
+             left join users ch on ch.id = i.checked_by
+            where i.list_id = $1
+            order by i.checked_at nulls first, i.position, i.created_at`,
+          [listId],
+        )
+      ).rows,
+    ) as Item[];
 
     const members = (
       await c.query(
@@ -89,14 +102,16 @@ export async function getList(userId: string, listId: string): Promise<ListDetai
       )
     ).rows;
 
-    const activity = (
-      await c.query(
-        `select a.id, a.action, a.detail, u.name as actor_name, a.created_at
-           from activity_log a left join users u on u.id = a.actor_id
-          where a.list_id = $1 order by a.id desc limit 40`,
-        [listId],
-      )
-    ).rows as Activity[];
+    const activity = isoRows(
+      (
+        await c.query(
+          `select a.id, a.action, a.detail, u.name as actor_name, a.created_at
+             from activity_log a left join users u on u.id = a.actor_id
+            where a.list_id = $1 order by a.id desc limit 40`,
+          [listId],
+        )
+      ).rows,
+    ) as Activity[];
 
     return { list: rows[0], items, members, activity };
   });
