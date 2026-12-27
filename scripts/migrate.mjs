@@ -8,7 +8,7 @@ import pg from "pg";
 const here = dirname(fileURLToPath(import.meta.url));
 const dir = join(here, "..", "migrations");
 
-const url = process.env.DATABASE_URL;
+const url = process.env.MIGRATE_DATABASE_URL || process.env.DATABASE_URL;
 if (!url) {
   console.error("DATABASE_URL is required");
   process.exit(1);
