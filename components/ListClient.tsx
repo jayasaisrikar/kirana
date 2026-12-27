@@ -441,8 +441,8 @@ export function ListClient({ initial, me }: { initial: ListDetail; me: { id: str
             <input
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="Add something…"
-              aria-label="Add something to buy"
+              placeholder="Add item…"
+              aria-label="Add item to buy"
               enterKeyHint="send"
               className="h-12 min-w-0 flex-1 rounded-full border border-edge bg-paper-2 px-5 text-[17px] outline-none focus:border-pine"
             />
