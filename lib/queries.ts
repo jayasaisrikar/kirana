@@ -48,6 +48,14 @@ export async function listMine(userId: string): Promise<ListSummary[]> {
   });
 }
 
+/** True when the caller is on the list. RLS enforces the same rule server-side. */
+export async function isMember(userId: string, listId: string): Promise<boolean> {
+  return withUser(userId, async (c) => {
+    const { rows } = await c.query("select 1 from list_members where list_id = $1 and user_id = $2 limit 1", [listId, userId]);
+    return rows.length > 0;
+  });
+}
+
 export async function getList(userId: string, listId: string): Promise<ListDetail | null> {
   return withUser(userId, async (c) => {
     const { rows } = await c.query(

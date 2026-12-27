@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { getUser } from "@/lib/auth";
+import { isMember } from "@/lib/queries";
 import { bus, ensureListener, joinPresence, leavePresence, touchPresence, whoIsHere } from "@/lib/realtime";
 
 export const dynamic = "force-dynamic";
@@ -8,6 +9,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const user = await getUser();
   if (!user) return new Response("unauthorized", { status: 401 });
   const { id: listId } = await params;
+  if (!(await isMember(user.id, listId))) return new Response("forbidden", { status: 403 });
   await ensureListener();
 
   const clientId = randomUUID();
