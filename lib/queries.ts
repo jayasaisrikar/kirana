@@ -203,6 +203,36 @@ export async function addItem(userId: string, listId: string, input: NewItem): P
   });
 }
 
+/** Case-insensitive lookup of an open item, so agent retries update instead of duplicating. */
+export async function findOpenItem(userId: string, listId: string, name: string): Promise<Item | null> {
+  return withUser(userId, async (c) => {
+    const { rows } = await c.query(
+      `select i.*, cat.name as category, st.name as store
+         from items i
+         left join categories cat on cat.id = i.category_id
+         left join stores st on st.id = i.store_id
+        where i.list_id = $1 and i.checked_at is null and lower(i.name) = lower($2)
+        order by i.created_at
+        limit 1`,
+      [listId, name.trim().slice(0, 120)],
+    );
+    return (rows[0] as Item | undefined) ?? null;
+  });
+}
+
+/** Accepts a list id or a list name — agents should not have to memorise uuids. */
+export async function resolveList(userId: string, ref: string): Promise<ListSummary | null> {
+  const wanted = ref.trim();
+  if (!wanted) return null;
+  const lists = await listMine(userId);
+  return (
+    lists.find((list) => list.id === wanted) ??
+    lists.find((list) => list.name.toLowerCase() === wanted.toLowerCase()) ??
+    lists.find((list) => list.name.toLowerCase().startsWith(wanted.toLowerCase())) ??
+    null
+  );
+}
+
 export async function updateItem(
   userId: string,
   itemId: string,

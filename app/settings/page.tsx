@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { meta } from "@/lib/queries";
 import { SignOut } from "@/components/SignOut";
+import { AgentAccess } from "@/components/AgentAccess";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,8 @@ export default async function SettingsPage() {
           <SignOut />
         </div>
       </section>
+
+      <AgentAccess />
 
       <section className="mt-4 rounded-[22px] border border-line bg-paper-2 p-5">
         <p className="text-[14px] font-semibold uppercase tracking-[.08em] text-muted">Aisles</p>

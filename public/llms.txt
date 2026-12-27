@@ -1,0 +1,78 @@
+Kirana — shared shopping list
+=============================
+
+Kirana is a shared shopping list. One person adds "Milk", everyone in the list
+sees it instantly and can tick it off in the shop.
+
+There is no marketing page. The product lives at / and everything is behind
+sign-in.
+
+For agents
+----------
+
+You need an API token. A person mints one in Settings → Agent access
+(POST /api/v1/tokens with their browser session). The token looks like
+`krn_…` and is shown exactly once. It acts as that person and sees only their
+lists.
+
+Send it on every request:
+
+    curl -H "Authorization: Bearer krn_…" https://<host>/api/v1/lists
+
+Discover the API in one call:
+
+    curl -H "Authorization: Bearer krn_…" https://<host>/api/v1
+
+The short version
+-----------------
+
+Lists are addressed by id OR by name — names are fine and preferred.
+
+    # what lists exist
+    curl -H "Authorization: Bearer $TOKEN" https://<host>/api/v1/lists
+
+    # what is still to buy
+    curl -H "Authorization: Bearer $TOKEN" "https://<host>/api/v1/items?list=Groceries&checked=false"
+
+    # add one thing (upsert — safe to retry)
+    curl -X POST -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+      -d '{"list":"Groceries","name":"Milk","qty":1,"unit":"L","price_cents":6500,"category":"Dairy"}' \
+      https://<host>/api/v1/items
+
+    # add several at once (max 60)
+    curl -X POST -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+      -d '{"list":"Groceries","items":[{"name":"Atta","qty":5,"unit":"kg"},{"name":"Curd","qty":500,"unit":"g"}]}' \
+      https://<host>/api/v1/items
+
+    # tick something off
+    curl -X PATCH -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+      -d '{"checked":true}' https://<host>/api/v1/items/<itemId>
+
+    # search across every list
+    curl -H "Authorization: Bearer $TOKEN" "https://<host>/api/v1/search?q=milk"
+
+Rules that matter
+-----------------
+
+* POST /api/v1/items upserts by name: if an open item with the same name is
+  already on the list, it is updated instead of duplicated, and the response
+  says `"created": false`. Retries are therefore safe.
+* Money is integer cents. ₹65.00 is 6500.
+* `checked: true` means bought. `checked: false` puts it back on the list.
+* Items accept `category` and `store` as names ("Dairy", "Big Bazaar").
+  Unknown names are ignored rather than failing the request.
+* Errors are `{"error": "…"}` with the matching status: 400 bad input,
+  401 bad/revoked token, 403 view-only list, 404 list or item not found.
+* A token cannot mint or revoke tokens. That needs the browser session.
+* If you make a mistake, DELETE /api/v1/items/{id} returns the removed item so
+  you can POST it back.
+
+Conventions
+-----------
+
+* Timestamps are ISO-8601 UTC. List items come back grouped-ready with
+  `category`, `store`, `checked_at`, `checked_by_name`.
+* Categories in the default set: Produce, Dairy, Pantry, Frozen, Household,
+  Personal Care, Other.
+* Units: kg, g, L, ml, pcs, pack, dozen, bottle, loaf.
+* Roles: owner (everything), editor (add/tick/edit), viewer (read only).
