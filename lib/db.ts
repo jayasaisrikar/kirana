@@ -27,11 +27,18 @@ export async function withUser<T>(userId: string, fn: (c: PoolClient) => Promise
   }
 }
 
-/** Service queries for auth tables only (sessions, magic links, signup lookup). */
+/** Runs fn in a transaction flagged as the service context (auth only: sessions, magic links, signup, invite lookup). */
 export async function service<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {
   const client = await pool.connect();
   try {
-    return await fn(client);
+    await client.query("begin");
+    await client.query("select set_config('app.service', 'on', true)");
+    const out = await fn(client);
+    await client.query("commit");
+    return out;
+  } catch (error) {
+    await client.query("rollback").catch(() => {});
+    throw error;
   } finally {
     client.release();
   }
