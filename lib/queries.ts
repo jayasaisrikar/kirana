@@ -1,12 +1,16 @@
 import { withUser, service } from "./db";
 import type { Activity, Item, ListDetail, ListSummary, Role, Suggestion } from "./types";
 
-/** pg hands back Date objects for timestamps; the client expects ISO strings. */
+/**
+ * pg hands back Date objects for timestamps and "2.00" for numeric quantities.
+ * Callers (browser and agents alike) want ISO strings and "2".
+ */
 function isoRows<T>(rows: T[]): T[] {
   return rows.map((row) => {
     const out: Record<string, unknown> = { ...(row as Record<string, unknown>) };
     for (const [key, value] of Object.entries(out)) {
       if (value instanceof Date) out[key] = value.toISOString();
+      else if (key === "qty" && typeof value === "string" && value !== "") out[key] = String(Number(value));
     }
     return out as T;
   });
