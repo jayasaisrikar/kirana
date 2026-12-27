@@ -203,7 +203,7 @@ export async function addItem(userId: string, listId: string, input: NewItem): P
     );
     await log(c, listId, userId, "item_added", { name: input.name });
     await c.query("update lists set updated_at = now() where id = $1", [listId]);
-    return rows[0] as Item;
+    return isoRows([rows[0]])[0] as Item;
   });
 }
 
@@ -220,7 +220,7 @@ export async function findOpenItem(userId: string, listId: string, name: string)
         limit 1`,
       [listId, name.trim().slice(0, 120)],
     );
-    return (rows[0] as Item | undefined) ?? null;
+    return rows[0] ? (isoRows([rows[0]])[0] as Item) : null;
   });
 }
 
@@ -269,7 +269,7 @@ export async function updateItem(
       `update items set ${sets.join(", ")} where id = $${args.length} returning *`,
       args,
     );
-    const item = rows[0] as Item | undefined;
+    const item = rows[0] ? (isoRows([rows[0]])[0] as Item) : undefined;
     if (item) {
       const action = patch.checked === true ? "item_checked" : patch.checked === false ? "item_unchecked" : "item_edited";
       await log(c, item.list_id, userId, action, { name: item.name });
