@@ -58,7 +58,7 @@ export function QuickAdd({ lists, firstRun }: { lists: { id: string; name: strin
         onChange={(event) => setName(event.target.value)}
         placeholder="Add to a list…"
         aria-label="Quick add"
-        className="h-12 min-w-0 flex-1 rounded-full border border-mint/25 bg-pine-deep/40 px-5 text-[16px] text-mint placeholder:text-mint/50 outline-none focus:border-mint"
+        className="h-12 min-w-0 flex-1 rounded-full border border-mint/40 bg-pine-deep/40 px-5 text-[16px] text-mint placeholder:text-mint/75 outline-none focus:border-mint"
       />
       {lists.length > 1 && (
         <select

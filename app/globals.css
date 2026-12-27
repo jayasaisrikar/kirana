@@ -10,6 +10,7 @@
   --color-mint: #8aeda0;
   --color-clay: #a4530b;
   --color-line: #e3dac6;
+  --color-edge: #cabfa4;
   --color-muted: #6b6355;
 
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
@@ -30,6 +31,7 @@
     --color-mint: #8aeda0;
     --color-clay: #e08b3d;
     --color-line: #2a3227;
+    --color-edge: #46523f;
     --color-muted: #a3a094;
   }
 }
@@ -50,6 +52,12 @@ button,
 input,
 select {
   font: inherit;
+}
+
+/* bright-light legibility: placeholders and empty controls need real contrast */
+::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
 }
 
 ::selection {

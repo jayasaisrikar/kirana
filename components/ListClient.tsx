@@ -259,8 +259,8 @@ export function ListClient({ initial, me }: { initial: ListDetail; me: { id: str
               ← All lists
             </Link>
             <h1 className="mt-1 font-display text-[34px] leading-tight tracking-tight md:text-[42px]">{detail.list.name}</h1>
-            <p className="mt-1 font-mono text-[16px] text-mint/80">
-              {open.length} to buy · {done.length} bought{spent > 0 ? ` · ${rupees(spent)} spent` : ""}
+            <p className="mt-1 whitespace-nowrap font-mono text-[15px] text-mint/85">
+              {open.length} to buy{done.length > 0 ? ` · ${done.length} bought` : ""}{spent > 0 ? ` · ${rupees(spent)}` : ""}
             </p>
             {here.length > 0 && (
               <div className="mt-3 flex items-center gap-2">
@@ -275,15 +275,15 @@ export function ListClient({ initial, me }: { initial: ListDetail; me: { id: str
                     </span>
                   ))}
                 </div>
-                <span className="text-[14px] text-mint/70">here now</span>
+                <span className="text-[14px] text-mint/85">here now</span>
               </div>
             )}
           </div>
-          <div className="flex flex-col items-end gap-2">
+          <div className="flex shrink-0 flex-col items-end gap-2">
             <ProgressRing done={done.length} total={detail.items.length} size={72} tone="mint" />
             <Link
               href={`/lists/${detail.list.id}/share`}
-              className="rounded-full border border-mint/30 px-4 py-2 text-[15px] font-medium text-mint"
+              className="whitespace-nowrap rounded-full border border-mint/40 px-4 py-2 text-[15px] font-medium text-mint"
             >
               Share · {detail.members.length}
             </Link>
@@ -311,11 +311,11 @@ export function ListClient({ initial, me }: { initial: ListDetail; me: { id: str
           </div>
         )}
 
-        <div className="mt-5 flex flex-wrap items-center gap-2">
+        <div className="mt-5 flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <button
             type="button"
             onClick={() => setGrouped((value) => !value)}
-            className="tap rounded-full border border-line bg-paper-2 px-4 py-2 text-[15px] font-medium"
+            className="tap shrink-0 whitespace-nowrap rounded-full border border-line bg-paper-2 px-4 py-2 text-[15px] font-medium"
           >
             {grouped ? "Grouped by aisle" : "Flat list"}
           </button>
@@ -325,7 +325,7 @@ export function ListClient({ initial, me }: { initial: ListDetail; me: { id: str
               type="button"
               onClick={() => setSort(value)}
               aria-pressed={sort === value}
-              className={`tap rounded-full px-4 py-2 text-[15px] font-medium ${
+              className={`tap shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-medium ${
                 sort === value ? "bg-pine text-mint" : "border border-line bg-paper-2"
               }`}
             >
@@ -360,6 +360,7 @@ export function ListClient({ initial, me }: { initial: ListDetail; me: { id: str
                       >
                         <ItemRow
                           item={item}
+                          showCategory={!grouped}
                           canEdit={canEdit}
                           onToggle={() => toggle(item)}
                           onDelete={() => remove(item)}
@@ -392,6 +393,7 @@ export function ListClient({ initial, me }: { initial: ListDetail; me: { id: str
                   <li key={item.id}>
                     <ItemRow
                       item={item}
+                      showCategory={false}
                       canEdit={canEdit}
                       onToggle={() => toggle(item)}
                       onDelete={() => remove(item)}
@@ -442,9 +444,9 @@ export function ListClient({ initial, me }: { initial: ListDetail; me: { id: str
               placeholder="Add something…"
               aria-label="Add something to buy"
               enterKeyHint="send"
-              className="h-12 min-w-0 flex-1 rounded-full border border-line bg-paper-2 px-5 text-[17px] outline-none focus:border-pine"
+              className="h-12 min-w-0 flex-1 rounded-full border border-edge bg-paper-2 px-5 text-[17px] outline-none focus:border-pine"
             />
-            <button type="submit" className="tap h-12 rounded-full bg-pine px-6 text-[16px] font-semibold text-mint">
+            <button type="submit" className="tap h-12 shrink-0 rounded-full bg-pine px-6 text-[16px] font-semibold text-mint">
               Add
             </button>
           </form>
@@ -531,12 +533,14 @@ function describe(entry: Activity) {
 
 function ItemRow({
   item,
+  showCategory,
   canEdit,
   onToggle,
   onDelete,
   onEdit,
 }: {
   item: Item;
+  showCategory: boolean;
   canEdit: boolean;
   onToggle: () => void;
   onDelete: () => void;
@@ -545,7 +549,7 @@ function ItemRow({
   const checked = Boolean(item.checked_at);
   return (
     <div className="relative overflow-hidden rounded-[20px] border border-line bg-paper-2">
-      <div className="absolute inset-y-0 right-0 flex w-24 items-center justify-center bg-clay text-[15px] font-semibold text-white">
+      <div aria-hidden="true" className="absolute inset-y-0 right-0 flex w-24 items-center justify-center bg-clay text-[15px] font-semibold text-white">
         Delete
       </div>
       <motion.div
@@ -567,7 +571,7 @@ function ItemRow({
           aria-label={checked ? `Put ${item.name} back` : `Mark ${item.name} bought`}
           aria-pressed={checked}
           className={`tap flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 ${
-            checked ? "border-pine bg-pine text-mint" : "border-line bg-paper"
+            checked ? "border-pine bg-pine text-mint" : "border-edge bg-paper"
           }`}
         >
           {checked && (
@@ -589,9 +593,13 @@ function ItemRow({
             )}
           </p>
           <p className="mt-0.5 truncate text-[14px] text-muted">
-            {checked && item.checked_by_name ? `bought by ${item.checked_by_name}` : item.category ?? "Other"}
-            {item.price_cents ? ` · ${rupees(item.price_cents)}` : ""}
-            {item.note ? ` · ${item.note}` : ""}
+            {[
+              checked && item.checked_by_name ? `bought by ${item.checked_by_name}` : showCategory ? item.category ?? "Other" : "",
+              item.price_cents ? rupees(item.price_cents) : "",
+              item.note ?? "",
+            ]
+              .filter(Boolean)
+              .join(" · ") || "\u00a0"}
           </p>
         </button>
       </motion.div>
