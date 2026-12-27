@@ -1,0 +1,10 @@
+{
+  "name": "Kirana — shopping list",
+  "short_name": "Kirana",
+  "description": "A shared shopping list for the house.",
+  "start_url": "/home",
+  "display": "standalone",
+  "background_color": "#f6f1e4",
+  "theme_color": "#2c3d32",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
